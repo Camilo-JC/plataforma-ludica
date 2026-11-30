@@ -35,3 +35,25 @@ Antes de modificar archivos, muestra el plan con rutas completas y espera mi apr
 ```
 
 **Resultado:** Se crearon las 5 tablas SQLModel y la conexión en `app/db.py`, se verificaron las sentencias `CREATE TABLE` con `echo=True`, `pytest -v` (7 passed), `ruff check .` (All checks passed!) y el diagrama ER en `specs/plan.md`.
+
+## API de actividades
+
+**Objetivo:** implementar el CRUD de actividades y sus preguntas hasta que pasen las pruebas de aceptación.
+
+**Herramienta y modelo:** Copilot Fusion (gpt-6-luna)
+
+**Prompt:**
+```text
+Implementa según tests/aceptacion/test_actividades.py:
+- GET /api/actividades: 200, lista ordenada por orden, cada una con sus preguntas.
+- POST /api/actividades: 201, devuelve actividad con su id y el id de cada pregunta.
+- GET /api/actividades/{id}: 200 o 404.
+- PUT /api/actividades/{id}: 200 o 404; reemplaza titulo, descripcion, orden y las preguntas anteriores.
+- DELETE /api/actividades/{id}: 204 o 404; elimina también sus preguntas.
+- Validación Pydantic (422): titulo vacío, menos de 5 preguntas, pregunta con menos de 3 o más de 4 opciones, o respuesta_correcta no presente en opciones.
+
+Arquitectura: lógica en app/servicios/actividades.py, rutas en app/rutas/actividades.py con tags=["Actividades"] y Annotated[Session, Depends(obtener_sesion)], esquemas Pydantic y registro del router en app/main.py.
+No modifiques archivos de tests ni agregues dependencias.
+```
+
+**Resultado:** Se implementó el CRUD y las validaciones. Pasaron las 19 pruebas (12 de aceptación y 7 iniciales) y `ruff check .` respondió `All checks passed!`. En `/docs`, POST respondió 201 y GET respondió 200. Se repitió POST y el GET mostró cuatro actividades; la base local se eliminará en la Actividad 5 según la guía.
