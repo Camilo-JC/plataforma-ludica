@@ -57,3 +57,23 @@ No modifiques archivos de tests ni agregues dependencias.
 ```
 
 **Resultado:** Se implementó el CRUD y las validaciones. Pasaron las 19 pruebas (12 de aceptación y 7 iniciales) y `ruff check .` respondió `All checks passed!`. En `/docs`, POST respondió 201 y GET respondió 200. Se repitió POST y el GET mostró cuatro actividades; la base local se eliminará en la Actividad 5 según la guía.
+
+## Contenido inicial
+
+**Objetivo:** cargar una clase, tres niños ficticios y tres actividades de Ciencias con cinco preguntas cada una.
+
+**Herramienta y modelo:** Copilot Fusion (gpt-6-luna)
+
+**Prompt:**
+```text
+Propón 1 clase (código de 6 caracteres), 3 niños ficticios con alias de animales (no nombres de personas) y avatares válidos (colibri, tortuga, delfin, jaguar, buho, rana), y 3 actividades de Ciencias (con descripción y 5 preguntas cada una, 15 en total, 3-4 opciones, lenguaje para niños de 6 a 10 años).
+Muestra las 3 actividades y las 15 preguntas completas para que yo las revise una por una sin IA y llene mi tabla de revisión antes de escribir código.
+Tras mi aprobación, crea app/datos_iniciales.py con cargar_datos_iniciales(sesion) idempotente (solo inserta si la tabla Clase está vacía) y llámala en el lifespan de app/main.py después de crear_tablas().
+No modifiques archivos de tests ni agregues dependencias.
+
+Correcciones de la revisión humana:
+1. En la pregunta 1, reemplaza las opciones que no eran seres vivos por tres seres vivos, manteniendo Árbol como respuesta correcta.
+2. Mezcla el orden de las opciones para que la respuesta correcta no aparezca siempre en la primera posición.
+```
+
+**Resultado:** Se revisaron las 15 preguntas manualmente. Se corrigieron las opciones de la pregunta 1 porque los distractores originales no eran seres vivos y se mezcló la posición de las respuestas correctas en las 15 preguntas. La carga inicial quedó idempotente; las 21 pruebas pasaron, Ruff respondió `All checks passed!` y `/api/actividades` mantuvo tres actividades tras dos arranques.
