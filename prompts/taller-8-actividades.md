@@ -17,3 +17,21 @@ Antes de editar specs/spec.md, muestra el resumen de las 6 historias y espera mi
 ```
 
 **Resultado:** Se actualizó `specs/spec.md` con las 6 historias H1-H6 verificables, requisitos funcionales y no funcionales medibles, casos límite, fuera de alcance, criterios de terminado y 6 dudas abiertas con supuesto.
+
+## Modelo de datos
+
+**Objetivo:** definir los 5 modelos SQLModel (`Clase`, `Nino`, `Actividad`, `Pregunta`, `Intento`) en `app/modelos/__init__.py`, la conexión y sesión de base de datos en `app/db.py`, el `lifespan` en `app/main.py` y el diagrama `erDiagram` en `specs/plan.md`.
+
+**Herramienta y modelo:** Antigravity (Gemini)
+
+**Prompt:**
+```text
+Crea el modelo de datos en SQLModel respetando el contrato exacto (sin tildes ni ñ):
+1. app/modelos/__init__.py con Clase, Nino, Actividad, Pregunta (opciones con Column(JSON)) e Intento.
+2. app/db.py con motor leyendo DATABASE_URL (por defecto sqlite:///./plataforma.db), crear_tablas() y obtener_sesion().
+3. app/main.py con lifespan llamando a crear_tablas() y conservando routers y /static.
+4. specs/plan.md con diagrama erDiagram en Mermaid usando tipos simples int, str, datetime, sin tildes, ñ, | ni corchetes.
+Antes de modificar archivos, muestra el plan con rutas completas y espera mi aprobación.
+```
+
+**Resultado:** Se crearon las 5 tablas SQLModel y la conexión en `app/db.py`, se verificaron las sentencias `CREATE TABLE` con `echo=True`, `pytest -v` (7 passed), `ruff check .` (All checks passed!) y el diagrama ER en `specs/plan.md`.
