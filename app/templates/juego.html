@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block titulo %}Actividades de Ciencias — Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado perfil-nino">
+    <img class="avatar-perfil" src="/static/avatares/{{ nino.avatar }}.svg" alt="{{ nino.avatar }}">
+    <div>
+      <h1>¡Hola, {{ nino.alias }}!</h1>
+      <p class="subtitulo">Elige una actividad para explorar y aprender</p>
+    </div>
+  </header>
+
+  <section class="lista-actividades">
+    {% for actividad in actividades %}
+    <article class="tarjeta tarjeta-actividad">
+      <div class="actividad-info">
+        <span class="orden-etiqueta">Actividad {{ actividad.orden }}</span>
+        <h2>{{ actividad.titulo }}</h2>
+        {% if actividad.descripcion %}
+        <p>{{ actividad.descripcion }}</p>
+        {% endif %}
+      </div>
+      <a class="boton boton-principal" href="/juego/{{ actividad.id }}">Jugar</a>
+    </article>
+    {% endfor %}
+  </section>
+
+  <form class="enlaces" method="post" action="/salir">
+    <button class="boton" type="submit">Salir</button>
+  </form>
+</main>
+{% endblock %}
