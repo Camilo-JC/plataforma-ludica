@@ -8,12 +8,13 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
-from app.modelos import Nino
+from app.modelos import Docente, Nino
 from app.rutas.dependencias import SesionDep
 from app.servicios import actividades as servicio_actividades
 from app.servicios import docentes as servicio_docentes
 from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
+from app.servicios import reporte as servicio_reporte
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
 plantillas = Jinja2Templates(directory=CARPETA_APP / "templates")
@@ -227,6 +228,49 @@ def confirmar_ingreso_docente(
     request.session["docente_id"] = docente.id
     return RedirectResponse(
         url="/docente/reporte",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+def _docente_en_sesion(request: Request, sesion: SesionDep) -> Docente | None:
+    docente_id = request.session.get("docente_id")
+    if not isinstance(docente_id, int):
+        return None
+    return sesion.get(Docente, docente_id)
+
+
+@router.get("/docente/reporte", response_class=HTMLResponse)
+def pagina_reporte_docente(
+    request: Request,
+    sesion: SesionDep,
+    alias: str | None = None,
+):
+    """Muestra la tabla de progreso de los niños para el docente autenticado."""
+    docente = _docente_en_sesion(request, sesion)
+    if docente is None:
+        return RedirectResponse(
+            url="/docente/ingreso",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+    filas = servicio_reporte.generar_reporte(sesion, alias)
+    return plantillas.TemplateResponse(
+        request,
+        "reporte.html",
+        {
+            "docente": docente,
+            "filas": filas,
+            "alias": alias or "",
+            "nombres_avatares": servicio_ninos.NOMBRES_AVATARES,
+        },
+    )
+
+
+@router.post("/docente/salir")
+def salir_pagina_docente(request: Request):
+    """Cierra la sesión del docente y redirige al ingreso."""
+    request.session.pop("docente_id", None)
+    return RedirectResponse(
+        url="/docente/ingreso",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 
