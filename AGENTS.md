@@ -49,3 +49,4 @@ Cada vez que el agente se equivoque, escriba aquí la regla que evita repetir el
 - Revisar que los distractores pertenezcan a la categoría indicada por el enunciado, que exista una sola respuesta correcta y que las respuestas correctas no ocupen siempre la misma posición.
 - Mantener las líneas de código dentro del límite de Ruff y dividir cadenas largas; ejecutar `ruff check .` después de los cambios.
 - Verificar el recuento real de los recursos con el GET antes de reportarlo; no inferirlo solo por el número de solicitudes POST.
+- Declarar `Intento.fecha` con `sa_column=Column(DateTime)` al guardar fechas sin zona horaria en hora de Colombia (`timezone(timedelta(hours=-5))`), y compartir `SesionDep` desde `app/rutas/dependencias.py` entre rutas de API y páginas HTML para mantener la compatibilidad con las pruebas en memoria.
