@@ -275,3 +275,79 @@ h1 {
   font-weight: 700;
   color: var(--morado);
 }
+
+.tarjeta-mision {
+  margin-bottom: 20px;
+  text-align: left;
+  display: grid;
+  gap: 16px;
+}
+
+.tarjeta-mision h2 {
+  margin: 0 0 6px;
+  color: var(--morado);
+}
+
+.mision-historia {
+  margin: 0 0 10px;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.mision-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.progreso-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: var(--morado);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.insignia-ganada {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 2px solid var(--amarillo);
+  color: #92400e;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.insignia-pendiente {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tarjeta-actividad-interna {
+  padding: 14px;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  display: grid;
+  gap: 10px;
+  background: #f8fafc;
+}
+
+.tarjeta-actividad-interna h3 {
+  margin: 4px 0;
+  color: var(--texto);
+}
+
+.tarjeta-actividad-interna p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.92rem;
+}

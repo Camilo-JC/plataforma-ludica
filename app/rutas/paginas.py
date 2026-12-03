@@ -11,6 +11,7 @@ from app import proyecto
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep
 from app.servicios import actividades as servicio_actividades
+from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -147,17 +148,18 @@ def _nino_en_sesion(request: Request, sesion: SesionDep) -> Nino | None:
 
 @router.get("/juego", response_class=HTMLResponse)
 def pagina_juego(request: Request, sesion: SesionDep):
-    """Muestra las actividades disponibles para el niño autenticado."""
+    """Muestra las misiones, progreso, insignias y actividades disponibles para el niño."""
     nino = _nino_en_sesion(request, sesion)
-    if nino is None:
+    if nino is None or nino.id is None:
         return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
-    actividades = servicio_actividades.listar_actividades(sesion)
+    estado = servicio_mecanica.estado_juego_nino(sesion, nino.id)
     return plantillas.TemplateResponse(
         request,
         "juego.html",
         {
             "nino": nino,
-            "actividades": actividades,
+            "misiones": estado["misiones"],
+            "otras_actividades": estado["otras_actividades"],
             "nombres_avatares": servicio_ninos.NOMBRES_AVATARES,
         },
     )

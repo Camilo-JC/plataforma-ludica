@@ -2,7 +2,7 @@
 
 from sqlmodel import Session, select
 
-from app.modelos import Actividad, Clase, Nino, Pregunta
+from app.modelos import Actividad, Clase, Mision, Nino, Pregunta
 
 
 def cargar_datos_iniciales(sesion: Session) -> None:
@@ -137,11 +137,24 @@ def cargar_datos_iniciales(sesion: Session) -> None:
         ),
     )
 
+    mision = Mision(
+        nombre="Exploradores de la Naturaleza",
+        historia=(
+            "Recorre el museo de Ciencias para descubrir los seres vivos, "
+            "cuidar tu cuerpo y proteger el medio ambiente."
+        ),
+    )
+    sesion.add(mision)
+    sesion.flush()
+    if mision.id is None:
+        raise RuntimeError("La base de datos no asignó un identificador a la misión.")
+
     for orden, (titulo, descripcion, preguntas) in enumerate(actividades, start=1):
         actividad = Actividad(
             titulo=titulo,
             descripcion=descripcion,
             orden=orden,
+            mision_id=mision.id,
         )
         sesion.add(actividad)
         sesion.flush()

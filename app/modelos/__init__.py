@@ -25,6 +25,22 @@ class Nino(SQLModel, table=True):
     clase_id: int = Field(foreign_key="clase.id")
 
 
+class Mision(SQLModel, table=True):
+    """Representa una misión que agrupa actividades del curso."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    nombre: str
+    historia: str = Field(default="")
+
+
+class InsigniaGanada(SQLModel, table=True):
+    """Registro de una insignia otorgada a un niño al completar una misión."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    nino_id: int = Field(foreign_key="nino.id")
+    mision_id: int = Field(foreign_key="mision.id")
+
+
 class Actividad(SQLModel, table=True):
     """Representa una actividad de Ciencias con un orden dentro del curso."""
 
@@ -32,6 +48,7 @@ class Actividad(SQLModel, table=True):
     titulo: str
     descripcion: str = Field(default="")
     orden: int = Field(default=1, ge=1)
+    mision_id: int | None = Field(default=None, foreign_key="mision.id")
 
 
 class Pregunta(SQLModel, table=True):
@@ -59,4 +76,12 @@ class Intento(SQLModel, table=True):
     )
 
 
-__all__ = ["Clase", "Nino", "Actividad", "Pregunta", "Intento"]
+__all__ = [
+    "Clase",
+    "Nino",
+    "Mision",
+    "InsigniaGanada",
+    "Actividad",
+    "Pregunta",
+    "Intento",
+]

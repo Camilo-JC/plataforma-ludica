@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block titulo %}Actividades de Ciencias — Plataforma lúdica{% endblock %}
+{% block titulo %}Misiones de Ciencias — Plataforma lúdica{% endblock %}
 
 {% block contenido %}
 <main class="contenedor">
@@ -8,24 +8,65 @@
     <img class="avatar-perfil" src="/static/avatares/{{ nino.avatar }}.svg" alt="{{ nino.avatar }}">
     <div>
       <h1>¡Hola, {{ nino.alias }}!</h1>
-      <p class="subtitulo">Elige una actividad para explorar y aprender</p>
+      <p class="subtitulo">Completa actividades con 60% o más para ganar tu insignia</p>
     </div>
   </header>
 
-  <section class="lista-actividades">
-    {% for actividad in actividades %}
-    <article class="tarjeta tarjeta-actividad">
-      <div class="actividad-info">
-        <span class="orden-etiqueta">Actividad {{ actividad.orden }}</span>
-        <h2>{{ actividad.titulo }}</h2>
-        {% if actividad.descripcion %}
-        <p>{{ actividad.descripcion }}</p>
+  {% for mision in misiones %}
+  <section class="tarjeta tarjeta-mision">
+    <div class="mision-cabecera">
+      <div>
+        <h2>{{ mision.nombre }}</h2>
+        {% if mision.historia %}
+        <p class="mision-historia">{{ mision.historia }}</p>
         {% endif %}
       </div>
-      <a class="boton boton-principal" href="/juego/{{ actividad.id }}">Jugar</a>
-    </article>
-    {% endfor %}
+      <div class="mision-estado">
+        <span class="progreso-pill">{{ mision.completadas }} de {{ mision.total }} actividades</span>
+        {% if mision.insignia %}
+        <span class="insignia-ganada">★ Insignia ganada</span>
+        {% else %}
+        <span class="insignia-pendiente">Insignia por desbloquear</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="lista-actividades">
+      {% for actividad in mision.actividades %}
+      <article class="tarjeta-actividad-interna">
+        <div class="actividad-info">
+          <span class="orden-etiqueta">Actividad {{ actividad.orden }}</span>
+          <h3>{{ actividad.titulo }}</h3>
+          {% if actividad.descripcion %}
+          <p>{{ actividad.descripcion }}</p>
+          {% endif %}
+        </div>
+        <a class="boton boton-principal" href="/juego/{{ actividad.id }}">Jugar</a>
+      </article>
+      {% endfor %}
+    </div>
   </section>
+  {% endfor %}
+
+  {% if otras_actividades %}
+  <section class="tarjeta tarjeta-mision">
+    <h2>Otras actividades</h2>
+    <div class="lista-actividades">
+      {% for actividad in otras_actividades %}
+      <article class="tarjeta-actividad-interna">
+        <div class="actividad-info">
+          <span class="orden-etiqueta">Actividad {{ actividad.orden }}</span>
+          <h3>{{ actividad.titulo }}</h3>
+          {% if actividad.descripcion %}
+          <p>{{ actividad.descripcion }}</p>
+          {% endif %}
+        </div>
+        <a class="boton boton-principal" href="/juego/{{ actividad.id }}">Jugar</a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   <form class="enlaces" method="post" action="/salir">
     <button class="boton" type="submit">Salir</button>

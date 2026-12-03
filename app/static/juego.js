@@ -6,9 +6,24 @@
   let preguntas = [];
   let indice = 0;
   let aciertos = 0;
+  let insigniasPrevias = new Set();
   const inicioMs = Date.now();
 
+  async function cargarInsigniasPrevias() {
+    try {
+      const resp = await fetch("/api/progreso");
+      if (!resp.ok) return;
+      const datos = await resp.json();
+      insigniasPrevias = new Set(
+        (datos.misiones || []).filter((m) => m.insignia).map((m) => m.id)
+      );
+    } catch (_) {
+      // Ignorar si falla la consulta previa de progreso
+    }
+  }
+
   async function iniciar() {
+    await cargarInsigniasPrevias();
     const resp = await fetch(`/api/actividades/${actividadId}/jugar`);
     if (!resp.ok) {
       zona.innerHTML = "<div class='alerta'>No pudimos cargar esta actividad.</div>";
@@ -122,12 +137,31 @@
     }
 
     const intento = await resp.json();
+    let avisoMecanica = "";
+    try {
+      const progResp = await fetch("/api/progreso");
+      if (progResp.ok) {
+        const prog = await progResp.json();
+        const misiones = prog.misiones || [];
+        const nuevas = misiones.filter((m) => m.insignia && !insigniasPrevias.has(m.id));
+        if (nuevas.length > 0) {
+          const nombres = nuevas.map((m) => m.nombre).join(", ");
+          avisoMecanica = `<div class="exito">★ ¡Ganaste una nueva insignia en la misión: ${nombres}!</div>`;
+        } else if (misiones.length > 0) {
+          const m = misiones[0];
+          avisoMecanica = `<p class="progreso-pill">Misión "${m.nombre}": ${m.completadas} de ${m.total} actividades completadas</p>`;
+        }
+      }
+    } catch (_) {
+      // Continuar mostrando el resumen del intento
+    }
+
     zona.innerHTML = `
       <div class="resumen-intento">
         <h2>¡Actividad terminada!</h2>
         <p class="puntaje-grande">${intento.aciertos} de ${intento.total} aciertos (${intento.porcentaje}%)</p>
         <p>Tu intento quedó guardado.</p>
-        <div id="estado-mecanica-intento"></div>
+        ${avisoMecanica}
       </div>
     `;
   }
