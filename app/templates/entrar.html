@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar al curso — Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>Entrar a Ciencias</h1>
+    <p class="subtitulo">Escribe el código de tu clase para comenzar</p>
+  </header>
+
+  <section class="tarjeta">
+    {% if error %}
+    <div class="alerta" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="formulario" method="post" action="/entrar">
+      <label class="etiqueta" for="codigo">Código de la clase</label>
+      <input
+        id="codigo"
+        name="codigo"
+        type="text"
+        maxlength="6"
+        minlength="1"
+        value="{{ codigo }}"
+        placeholder="Ej. CIE826"
+        autocomplete="off"
+        required
+        oninput="this.value = this.value.toUpperCase()"
+      >
+      <button class="boton boton-principal" type="submit">Continuar</button>
+    </form>
+  </section>
+
+  <nav class="enlaces">
+    <a class="boton" href="/">Volver al inicio</a>
+  </nav>
+</main>
+{% endblock %}
