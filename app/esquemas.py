@@ -131,3 +131,16 @@ class IntentoRespuesta(BaseModel):
     total: int
     porcentaje: float | int
     fecha: datetime
+
+
+class DocenteIngresoEntrada(BaseModel):
+    """Credenciales enviadas para el ingreso del docente."""
+
+    usuario: str
+    contrasena: str
+
+
+class DocenteRespuesta(BaseModel):
+    """Datos públicos del docente autenticado."""
+
+    usuario: str

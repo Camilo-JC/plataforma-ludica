@@ -76,9 +76,18 @@ class Intento(SQLModel, table=True):
     )
 
 
+class Docente(SQLModel, table=True):
+    """Representa al docente autorizado para gestionar actividades y ver reportes."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    usuario: str = Field(unique=True)
+    hash_contrasena: str
+
+
 __all__ = [
     "Clase",
     "Nino",
+    "Docente",
     "Mision",
     "InsigniaGanada",
     "Actividad",
