@@ -89,3 +89,39 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** Se implementaron `app/servicios/fechas.py` (`ahora_colombia`), `Intento.fecha` con `sa_column=Column(DateTime)`, `app/servicios/juego.py`, `app/rutas/juego.py`, las páginas `/juego`, `/juego/{id}` y `/salir`, y el script `app/static/juego.js`. Pasaron las 46 pruebas en `python -m pytest -v`, `ruff check .` respondió `All checks passed!`, y se verificaron `/juego/1` con retroalimentación y `/api/actividades/1/jugar` sin exponer respuestas correctas.
+
+## Actividad 3. Regla de la mecánica
+
+**Objetivo:** Implementar la regla de Misiones e insignias (umbral del 60 %, progreso por misión y otorgamiento único y permanente de la insignia al completar todas las actividades de la misión) junto con su visualización en las pantallas de juego.
+
+**Herramienta y modelo:** Antigravity (Gemini)
+
+**Prompt:**
+```text
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI, SQLModel y reglas de juegos educativos.
+
+## Objetivo
+Implementar la regla de la mecánica del proyecto, descrita en specs/contrato-mecanica.md, y mostrar su estado al niño en las pantallas del juego.
+
+## Contexto
+Lee AGENTS.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/modelos/__init__.py, app/datos_iniciales.py, app/servicios/fechas.py, app/servicios/juego.py, app/rutas/juego.py, app/rutas/paginas.py, app/templates/juego.html, app/templates/jugar.html, app/static/juego.js, tests/aceptacion/conftest.py y tests/aceptacion/test_mecanica_misiones.py. La prueba es el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+## Restricciones
+- La regla va en un archivo nuevo app/servicios/mecanica.py, con los nombres exactos del contrato. Las funciones que calculan la regla no dependen de FastAPI.
+- app/servicios/mecanica.py define siempre al_registrar_intento(sesion, nino_id) y progreso(sesion, nino_id). POST /api/intentos llama a al_registrar_intento después de guardar el intento. GET /api/progreso, en app/rutas/juego.py, devuelve progreso para el niño de la sesión, o 401 sin sesión.
+- Si el contrato define modelos nuevos, se agregan en app/modelos/__init__.py.
+- Las pantallas se modifican como indica la sección Pantallas del contrato, sin cambiar las rutas de las páginas. Lo que el niño ve de la mecánica se obtiene de progreso o de los endpoints del contrato.
+- No modifiques ningún archivo de la carpeta tests, specs/contrato-mecanica.md ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Con la mecánica Misiones e insignias, si una misión tiene 3 actividades y el niño obtiene 3/5 (60 %) en la primera y 2/5 (40 %) en la segunda, progreso_mision devuelve (1, 3), y al completar la tercera con 60 % o más, otorgar_insignias devuelve [mision_id] una sola vez.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluida tests/aceptacion/test_mecanica_misiones.py, y ruff check . no reporta errores.
+```
+
+**Resultado:** Se agregaron los modelos `Mision`, `InsigniaGanada` y `Actividad.mision_id`, se actualizó la carga inicial con la misión `Exploradores de la Naturaleza`, se implementó `app/servicios/mecanica.py` con umbral del `60 %`, se expuso `GET /api/progreso` y se actualizaron `/juego` y `juego.js`. Pasaron las 53 pruebas en `python -m pytest -v`, `ruff check .` respondió `All checks passed!`, y se verificó localmente la obtención de la insignia en `/juego` y `/api/progreso`.
