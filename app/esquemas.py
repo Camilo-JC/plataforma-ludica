@@ -1,5 +1,6 @@
 """Esquemas de validación y respuesta para la API."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -71,3 +72,62 @@ class ActividadRespuesta(BaseModel):
     descripcion: str
     orden: int
     preguntas: list[PreguntaRespuesta]
+
+
+class PreguntaJuegoRespuesta(BaseModel):
+    """Pregunta expuesta al niño sin incluir la respuesta correcta."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    enunciado: str
+    opciones: list[str]
+
+
+class ActividadJuegoRespuesta(BaseModel):
+    """Actividad expuesta al niño para jugar."""
+
+    id: int
+    titulo: str
+    descripcion: str
+    preguntas: list[PreguntaJuegoRespuesta]
+
+
+class RespuestaEntrada(BaseModel):
+    """Respuesta enviada por el niño para una pregunta."""
+
+    pregunta_id: int
+    respuesta: str
+
+
+class RespuestaEvaluacion(BaseModel):
+    """Resultado inmediato de evaluar una pregunta."""
+
+    correcta: bool
+    respuesta_correcta: str
+
+
+class IntentoEntrada(BaseModel):
+    """Datos del intento completado enviados al finalizar una actividad."""
+
+    actividad_id: int
+    aciertos: int = Field(ge=0)
+    total: int = Field(ge=1)
+    duracion_segundos: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validar_aciertos(self):
+        if self.aciertos > self.total:
+            raise ValueError("Los aciertos no pueden superar el total de preguntas.")
+        return self
+
+
+class IntentoRespuesta(BaseModel):
+    """Resumen del intento guardado devuelto por la API."""
+
+    id: int
+    actividad_id: int
+    aciertos: int
+    total: int
+    porcentaje: float | int
+    fecha: datetime
